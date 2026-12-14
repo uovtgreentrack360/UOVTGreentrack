@@ -1,0 +1,12 @@
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {firebaseConfig} from './firebase-config.js';
+const auth=getAuth(initializeApp(firebaseConfig));
+const form=document.querySelector('#login');
+const status=document.querySelector('#status');
+const account=document.querySelector('#account');
+const logout=document.querySelector('#logout');
+const submit=form.querySelector('button');
+onAuthStateChanged(auth,user=>{form.hidden=!!user; account.hidden=!user; logout.hidden=!user; document.querySelector('#email-display').textContent=user?.email||''; status.textContent='';},()=>{status.textContent='Unable to initialize authentication.';});
+form.addEventListener('submit',async e=>{e.preventDefault();submit.disabled=true;status.textContent='Signing in…';try{await signInWithEmailAndPassword(auth,form.email.value.trim(),form.password.value);form.reset();status.textContent='';}catch(e){status.textContent='Sign-in failed. Check your email, password and Firebase configuration.';}finally{submit.disabled=false;}});
+logout.addEventListener('click',async()=>{try{await signOut(auth);}catch{status.textContent='Unable to sign out. Please retry.';}});
